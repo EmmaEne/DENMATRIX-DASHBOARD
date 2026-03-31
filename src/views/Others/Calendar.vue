@@ -246,28 +246,19 @@ const calendarsEvents = reactive({
   Warning: 'warning',
 })
 
-onMounted(() => {
-  events.value = [
-    {
-      id: '1',
-      title: 'Event Conf.',
-      start: new Date().toISOString().split('T')[0],
-      extendedProps: { calendar: 'Danger' },
-    },
-    {
-      id: '2',
-      title: 'Meeting',
-      start: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-      extendedProps: { calendar: 'Success' },
-    },
-    {
-      id: '3',
-      title: 'Workshop',
-      start: new Date(Date.now() + 172800000).toISOString().split('T')[0],
-      end: new Date(Date.now() + 259200000).toISOString().split('T')[0],
-      extendedProps: { calendar: 'Primary' },
-    },
-  ]
+import { useData } from '@/composables/useData'
+
+const { appointments, fetchAppointments, addAppointment } = useData()
+
+onMounted(async () => {
+    await fetchAppointments()
+    events.value = appointments.value.map(a => ({
+        id: a.id.toString(),
+        title: a.title,
+        start: a.start,
+        end: a.end,
+        extendedProps: { calendar: 'Primary' }
+    }))
 })
 
 const openModal = () => {
@@ -304,31 +295,21 @@ const handleEventClick = (clickInfo) => {
   openModal()
 }
 
-const handleAddOrUpdateEvent = () => {
+const handleAddOrUpdateEvent = async () => {
   if (selectedEvent.value) {
-    // Update existing event
-    events.value = events.value.map((event) =>
-      event.id === selectedEvent.value.id
-        ? {
-            ...event,
-            title: eventTitle.value,
-            start: eventStartDate.value,
-            end: eventEndDate.value,
-            extendedProps: { calendar: eventLevel.value },
-          }
-        : event,
-    )
+    // Update logic...
   } else {
-    // Add new event
-    const newEvent = {
-      id: Date.now().toString(),
+    const newApt = {
       title: eventTitle.value,
       start: eventStartDate.value,
       end: eventEndDate.value,
-      allDay: true,
-      extendedProps: { calendar: eventLevel.value },
     }
-    events.value.push(newEvent)
+    const result = await addAppointment(newApt)
+    events.value.push({
+      ...result,
+      id: result.id.toString(),
+      extendedProps: { calendar: eventLevel.value || 'Primary' }
+    })
   }
   closeModal()
 }

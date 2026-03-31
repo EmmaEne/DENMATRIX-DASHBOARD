@@ -49,6 +49,8 @@ import { ref } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { ChatIcon, PageIcon, PieChartIcon, RefreshIcon } from '@/icons'
 
+const loadingId = ref<string | null>(null)
+
 const socialPlatforms = ref([
     { 
         id: 'fb', name: 'Facebook', icon: ChatIcon, connected: true, 
@@ -62,4 +64,16 @@ const socialPlatforms = ref([
         id: 'google', name: 'Google Ads', icon: PieChartIcon, connected: false 
     }
 ])
+
+const toggleConnection = async (platform: any) => {
+    loadingId.value = platform.id
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    platform.connected = !platform.connected
+    if (platform.connected && !platform.activeAccount) {
+        platform.activeAccount = 'New Account'
+        platform.accountId = 'act_' + Math.floor(Math.random() * 1000000)
+    }
+    loadingId.value = null
+}
 </script>

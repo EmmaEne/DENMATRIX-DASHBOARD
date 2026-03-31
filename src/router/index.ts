@@ -213,6 +213,86 @@ const router = createRouter({
     },
 
     {
+      path: '/clinical-intelligence',
+      name: 'Clinical Intelligence',
+      component: () => import('../views/Clinic/ClinicalIntelligence.vue'),
+      meta: {
+        title: 'Clinical Intelligence',
+      },
+    },
+    {
+      path: '/automation',
+      name: 'Automation Engine',
+      component: () => import('../views/Clinic/Automation.vue'),
+      meta: {
+        title: 'Automation',
+      },
+    },
+    {
+      path: '/reports-analytics',
+      name: 'Reports Analytics',
+      component: () => import('../views/Clinic/Reports.vue'),
+      meta: {
+        title: 'Reports & Analytics',
+      },
+    },
+    {
+      path: '/integrations',
+      name: 'Integrations',
+      component: () => import('../views/Clinic/Integrations.vue'),
+      meta: {
+        title: 'Integrations',
+      },
+    },
+    {
+      path: '/billing',
+      name: 'Billing',
+      component: () => import('../views/Clinic/Billing.vue'),
+      meta: {
+        title: 'Billing & Plans',
+      },
+    },
+    {
+      path: '/team',
+      name: 'Team Management',
+      component: () => import('../views/Clinic/Team.vue'),
+      meta: {
+        title: 'Team Management',
+      },
+    },
+    {
+      path: '/patients/:id',
+      name: 'Patient Detail',
+      component: () => import('../views/Clinic/Patients/PatientDetail.vue'),
+      meta: {
+        title: 'Patient Detail',
+      },
+    },
+    {
+      path: '/forgot-password',
+      name: 'Forgot Password',
+      component: () => import('../views/Auth/ForgotPassword.vue'),
+      meta: {
+        title: 'Forgot Password',
+      },
+    },
+    {
+      path: '/otp-verification',
+      name: 'OTP Verification',
+      component: () => import('../views/Auth/OTP.vue'),
+      meta: {
+        title: 'OTP Verification',
+      },
+    },
+    {
+      path: '/reset-password',
+      name: 'Reset Password',
+      component: () => import('../views/Auth/ResetPassword.vue'),
+      meta: {
+        title: 'Reset Password',
+      },
+    },
+    {
       path: '/signin',
       name: 'Signin',
       component: () => import('../views/Auth/Signin.vue'),

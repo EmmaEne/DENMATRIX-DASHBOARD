@@ -53,11 +53,11 @@
               <div class="grid grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-1">Budget (Daily)</label>
-                  <input type="number" placeholder="$50" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400" />
+                  <input v-model="form.budget" type="number" placeholder="$50" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400" />
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-1">Duration</label>
-                  <input type="number" placeholder="30 days" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400" />
+                  <input v-model="form.duration" type="number" placeholder="30 days" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400" />
                 </div>
               </div>
               <div>
@@ -65,7 +65,10 @@
                 <input type="text" placeholder="City, Radius" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400" />
               </div>
               <div>
-                  <button class="w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-600 transition-colors shadow-theme-xs">Generate Campaign Structure</button>
+                  <button @click="handleCreate" :disabled="loading" class="w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-600 transition-colors shadow-theme-xs disabled:opacity-50">
+                    <span v-if="loading">Generating...</span>
+                    <span v-else>Generate Campaign Structure</span>
+                  </button>
               </div>
             </div>
           </div>
@@ -95,7 +98,13 @@
                             <span class="text-[10px] text-gray-400">Meta Ads • {{ c.id }}</span>
                          </td>
                          <td class="px-5 py-4">
-                            <span class="inline-flex rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-bold text-success-600 dark:bg-success-500/15 dark:text-success-400 uppercase">Active</span>
+                            <span 
+                                @click="toggleCampaign(c.id, !c.active)"
+                                :class="[c.active ? 'bg-success-50 text-success-600' : 'bg-gray-100 text-gray-500']" 
+                                class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer dark:bg-success-500/15 dark:text-success-400 uppercase"
+                            >
+                                {{ c.active ? 'Active' : 'Paused' }}
+                            </span>
                          </td>
                          <td class="px-5 py-4 text-sm font-semibold text-gray-700 dark:text-gray-400">${{ c.spend }}</td>
                          <td class="px-5 py-4 text-sm font-semibold text-gray-700 dark:text-gray-400">{{ c.leads }}</td>
@@ -114,14 +123,44 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, reactive } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { PlusIcon, SettingsIcon, HorizontalDots } from '@/icons'
+import { useData } from '@/composables/useData'
 
-const campaigns = ref([
-    { id: 'CMP-001', name: 'Implants Clinic Campaign', spend: 3450, leads: 42, ctr: 4.8 },
-    { id: 'CMP-002', name: 'Teeth Whitening Special', spend: 1200, leads: 15, ctr: 3.2 },
-    { id: 'CMP-003', name: 'New Patient Enrollment', spend: 2100, leads: 28, ctr: 5.1 },
-    { id: 'CMP-004', name: 'Orthodontics Fall Promo', spend: 850, leads: 9, ctr: 2.9 }
-])
+const { campaigns, fetchCampaigns, createCampaign, toggleCampaign } = useData()
+
+const form = reactive({
+    name: '',
+    platform: 'Meta (Facebook & Instagram)',
+    budget: 50,
+    duration: 30,
+    location: ''
+})
+
+const loading = ref(false)
+
+onMounted(() => {
+    fetchCampaigns()
+})
+
+const handleCreate = async () => {
+    if (!form.name) {
+        form.name = 'New Campaign ' + (campaigns.value.length + 1)
+    }
+    loading.value = true
+    try {
+        await createCampaign({
+            ...form,
+            spend: 0,
+            leads: 0,
+            ctr: 0,
+            active: true
+        })
+        form.name = ''
+        form.location = ''
+    } finally {
+        loading.value = false
+    }
+}
 </script>

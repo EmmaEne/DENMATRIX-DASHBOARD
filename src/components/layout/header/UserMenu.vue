@@ -79,10 +79,14 @@ const closeDropdown = () => {
   dropdownOpen.value = false
 }
 
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
 const signOut = () => {
-  // Implement sign out logic here
-  console.log('Signing out...')
+  // Clear any local storage/state
+  localStorage.removeItem('user')
   closeDropdown()
+  router.push('/signin')
 }
 
 const handleClickOutside = (event: Event) => {

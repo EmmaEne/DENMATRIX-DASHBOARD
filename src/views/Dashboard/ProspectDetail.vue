@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <div class="max-w-4xl mx-auto space-y-6">
+    <div v-if="prospect" class="max-w-4xl mx-auto space-y-6">
       <div class="flex items-center gap-4">
         <button
           @click="$router.back()"
@@ -72,10 +72,11 @@
             <h4 class="font-bold text-gray-800 text-sm dark:text-white/90 mb-4">Actions</h4>
             <div class="flex flex-col gap-3">
               <button
+                @click="handleFollowUp"
                 class="flex items-center justify-center gap-2 rounded-lg bg-success-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-success-600 transition-colors"
               >
                 <CheckIcon class="w-4 h-4" />
-                Mark as Followed Up
+                {{ prospect.followedUp ? 'Followed Up' : 'Mark as Followed Up' }}
               </button>
               <button
                 class="flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:bg-white/[0.05]"
@@ -92,20 +93,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { ChevronDownIcon, CalenderIcon, CheckIcon } from '@/icons'
+import { useData } from '@/composables/useData'
 
-const prospect = ref({
-  id: 1,
-  name: 'John Doe',
-  email: 'john@example.com',
-  phone: '+1 (555) 123-4567',
-  dateContacted: '2024-03-24 10:30 AM',
-  followedUp: true,
-  location: 'New York',
-  referrer: 'Google Ads',
+const route = useRoute()
+const { leads, updateLeadStatus } = useData()
+
+const prospect = ref<any>(null)
+
+onMounted(() => {
+    const id = route.params.id
+    prospect.value = leads.value.find(l => l.id == id) || {
+        id: 1,
+        name: 'John Doe',
+        email: 'john@example.com',
+        phone: '+1 (555) 123-4567',
+        dateContacted: '2024-03-24 10:30 AM',
+        followedUp: true,
+        location: 'New York',
+        referrer: 'Google Ads',
+    }
 })
+
+const handleFollowUp = async () => {
+    if (prospect.value) {
+        prospect.value.status = 'Contacted'
+        prospect.value.followedUp = true
+        await updateLeadStatus(prospect.value.id, 'Contacted')
+    }
+}
 </script>
 
 

@@ -41,9 +41,15 @@
                   Enter your email and password to sign in!
                 </p>
               </div>
+
+              <!-- Error Message -->
+              <div v-if="error" class="mb-4 p-3 rounded-lg bg-error-50 dark:bg-error-500/10 border border-error-100 dark:border-error-500/20 text-error-600 text-xs font-bold uppercase tracking-widest text-center">
+                {{ error }}
+              </div>
               <div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
                   <button
+                    @click="handleGoogleLogin"
                     class="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
                   >
                     <svg
@@ -220,7 +226,7 @@
                         </label>
                       </div>
                       <router-link
-                        to="/reset-password"
+                        to="/forgot-password"
                         class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                         >Forgot password?</router-link
                       >
@@ -228,10 +234,12 @@
                     <!-- Button -->
                     <div>
                       <button
+                        :disabled="loading"
                         type="submit"
-                        class="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600"
+                        class="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:opacity-50"
                       >
-                        Sign In
+                        <span v-if="loading">Signing in...</span>
+                        <span v-else>Sign In</span>
                       </button>
                     </div>
                   </div>
@@ -275,25 +283,79 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import CommonGridShape from '@/components/common/CommonGridShape.vue'
 import FullScreenLayout from '@/components/layout/FullScreenLayout.vue'
+import { api } from '@/services/api'
+import { useData } from '@/composables/useData'
+
+const router = useRouter()
+const { user } = useData()
+
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const keepLoggedIn = ref(false)
+const loading = ref(false)
+const error = ref('')
 
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }
 
-const handleSubmit = () => {
-  // Handle form submission
-  console.log('Form submitted', {
-    email: email.value,
-    password: password.value,
-    keepLoggedIn: keepLoggedIn.value,
-  })
+const handleSubmit = async () => {
+  if (!email.value || !password.value) {
+    error.value = 'Please enter both email and password'
+    return
+  }
+
+  loading.value = true
+  error.value = ''
+  
+  try {
+    const response = await api.auth.login({
+      email: email.value,
+      password: password.value,
+      keepLoggedIn: keepLoggedIn.value
+    })
+    
+    user.value = response.user
+    router.push('/')
+  } catch (e: any) {
+    error.value = e.message || 'Login failed. Please check your credentials.'
+  } finally {
+    loading.value = false
+  }
+}
+
+// Google OAuth Implementation
+onMounted(() => {
+  if ((window as any).google) {
+    (window as any).google.accounts.id.initialize({
+      client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com', // Placeholder for real ID
+      callback: handleGoogleCallback
+    });
+  }
+})
+
+const handleGoogleLogin = () => {
+  if ((window as any).google) {
+    (window as any).google.accounts.id.prompt();
+  }
+}
+
+const handleGoogleCallback = async (response: any) => {
+  loading.value = true
+  try {
+    const res = await api.auth.googleLogin(response.credential)
+    user.value = res.user
+    router.push('/')
+  } catch (e: any) {
+    error.value = 'Google login failed'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 

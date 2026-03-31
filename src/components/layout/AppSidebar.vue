@@ -240,24 +240,19 @@ const menuGroups = [
         path: "/",
       },
       {
-        icon: PageIcon,
-        name: "Content Studio",
-        path: "/content-studio",
-      },
-      {
-        icon: PieChartIcon,
-        name: "Ads Campaigns",
-        path: "/ads-campaigns",
-      },
-      {
-        icon: PlugInIcon,
-        name: "Social Connect",
-        path: "/social-connect",
-      },
-      {
         icon: UserGroupIcon,
-        name: "CRM (Leads)",
+        name: "CRM",
         path: "/crm/leads",
+      },
+      {
+        icon: CalenderIcon,
+        name: "Appointments",
+        path: "/appointment-records",
+      },
+      {
+        icon: PageIcon,
+        name: "Content / Marketing",
+        path: "/content-studio",
       },
       {
         icon: ChatIcon,
@@ -268,80 +263,15 @@ const menuGroups = [
         ],
       },
       {
-        icon: UserGroupIcon,
-        name: "Patients",
-        path: "/patients",
-      },
-      {
-        icon: CalenderIcon,
-        name: "Appointments",
-        path: "/appointment-records",
-      },
-      {
         icon: TableIcon,
         name: "Reports",
-        path: "/basic-tables", // Placeholder
+        path: "/reports-analytics",
       },
       {
         icon: SettingsIcon,
         name: "Settings",
-        path: "/profile", // Placeholder
+        path: "/profile",
       },
-
-      {
-        name: "Forms",
-        icon: ListIcon,
-        subItems: [
-          { name: "Form Elements", path: "/form-elements", pro: false },
-        ],
-      },
-      {
-        name: "Tables",
-        icon: TableIcon,
-        subItems: [{ name: "Basic Tables", path: "/basic-tables", pro: false }],
-      },
-      {
-        name: "Pages",
-        icon: PageIcon,
-        subItems: [
-          { name: "Black Page", path: "/blank", pro: false },
-          { name: "404 Page", path: "/error-404", pro: false },
-        ],
-      },
-    ],
-  },
-  {
-    title: "Others",
-    items: [
-      {
-        icon: PieChartIcon,
-        name: "Charts",
-        subItems: [
-          { name: "Line Chart", path: "/line-chart", pro: false },
-          { name: "Bar Chart", path: "/bar-chart", pro: false },
-        ],
-      },
-      {
-        icon: BoxCubeIcon,
-        name: "Ui Elements",
-        subItems: [
-          { name: "Alerts", path: "/alerts", pro: false },
-          { name: "Avatars", path: "/avatars", pro: false },
-          { name: "Badge", path: "/badge", pro: false },
-          { name: "Buttons", path: "/buttons", pro: false },
-          { name: "Images", path: "/images", pro: false },
-          { name: "Videos", path: "/videos", pro: false },
-        ],
-      },
-      {
-        icon: PlugInIcon,
-        name: "Authentication",
-        subItems: [
-          { name: "Signin", path: "/signin", pro: false },
-          { name: "Signup", path: "/signup", pro: false },
-        ],
-      },
-      // ... Add other menu items here
     ],
   },
 ];
